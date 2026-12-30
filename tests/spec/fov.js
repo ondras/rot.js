@@ -222,6 +222,27 @@ describe("FOV", function() {
 	describe("Recursive Shadowcasting", function() {
 		describe("8-topology", function() {
 			describe("360-degree view", function () {
+				it("should stop at a closed corner even with infinite range", function() {
+					var lightPasses = buildLightCallback([
+						"######",
+						"####.#",
+						"###.##",
+						"##.###",
+						"##.###",
+						"#@####",
+						"######"
+					]);
+					var fov = new ROT.FOV.RecursiveShadowcasting(lightPasses);
+					var visible = [];
+					fov.compute(lightPasses.center[0], lightPasses.center[1], Infinity, function(x, y, dist) {
+						// Fail before the old algorithm starts scanning empty rows forever.
+						if (dist > 2) { throw new Error("Visible tile beyond the corner"); }
+						visible.push([x, y]);
+					});
+					expect(visible).toContain([2, 3]);
+					expect(visible).toContain([3, 3]);
+					expect(visible).toContain([0, 4]);
+				});
 				it("should compute visible ring0 in 360 degrees", function() {
 					var lightPasses = buildLightCallback(MAP8_RING0);
 					var fov = new ROT.FOV.RecursiveShadowcasting(lightPasses, {topology:8});
