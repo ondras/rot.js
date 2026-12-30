@@ -98,8 +98,7 @@ export default class RecursiveShadowcasting extends FOV {
 	 * @param {function} callback The callback to use when we hit a block that is visible
 	 */
 	_castVisibility(startX: number, startY: number, row: number, visSlopeStart: number, visSlopeEnd: number, radius: number, xx: number, xy: number, yx: number, yy: number, callback: VisibilityCallback) {
-		if (visSlopeStart < visSlopeEnd) { return; }
-		for (let i = row; i <= radius; i++) {
+		for (let i = row; i <= radius && visSlopeStart >= visSlopeEnd; i++) {
 			let dx = -i - 1;
 			let dy = -i;
 			let blocked = false;
